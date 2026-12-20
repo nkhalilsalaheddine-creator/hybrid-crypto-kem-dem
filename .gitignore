@@ -1,19 +1,40 @@
+
 # Python
 __pycache__/
 *.py[cod]
+*.pyo
 .pytest_cache/
 *.egg-info/
-dist/
-build/
 
-# Environments
+# Python environments
 .venv/
 venv/
+env/
+.conda/
 .env
+.env.*
 
-# IDE
+# Build and distribution
+build/
+dist/
+*.whl
+
+# IDE and editors
 .vscode/
 .idea/
+*.swp
+*.swo
 
-# Web application
+# Frontend dependencies
 node_modules/
+
+# Vite
+frontend/.vite/
+frontend/dist/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
