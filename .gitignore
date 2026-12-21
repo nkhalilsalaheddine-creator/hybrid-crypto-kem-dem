@@ -13,6 +13,7 @@ env/
 .conda/
 .env
 .env.*
+!frontend/.env.production
 
 # Build and distribution
 build/
