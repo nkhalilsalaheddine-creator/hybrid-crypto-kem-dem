@@ -1,4 +1,4 @@
-# Hybrid Cryptography Lab
+# Encapsulate — Hybrid Cryptography Lab
 
 An educational project exploring hybrid cryptosystems, combining asymmetric cryptography and symmetric encryption through a KEM/DEM-inspired architecture.
 
@@ -7,11 +7,17 @@ The project demonstrates two classical hybrid encryption approaches:
 - **X25519 + HKDF-SHA256 + AES-256-GCM**
 - **RSA-3072 + RSA-OAEP-SHA256 + AES-256-GCM**
 
-It includes a Python cryptographic implementation, automated tests, performance benchmarks, and a local web interface built with FastAPI and React.
+It includes a Python cryptographic implementation, automated tests, performance benchmarks, and an interactive web application built with FastAPI and React.
 
-> **Project status:** Classical cryptographic implementations and the educational web interface are available. Post-quantum cryptography is planned but has **not yet been implemented**.
+**Project status:** Classical cryptographic implementations and the web application are available. Post-quantum cryptography is planned but has **not yet been implemented**.
 
----
+## Live Demo
+
+- **Web application:** https://nkhalilsalaheddine-creator.github.io/hybrid-crypto-kem-dem/
+- **Backend API:** https://hybrid-crypto-kem-dem-backend.onrender.com
+- **API documentation:** https://hybrid-crypto-kem-dem-backend.onrender.com/docs
+
+The frontend is hosted on GitHub Pages, while the backend runs on Render's free hosting tier. The backend may sleep after a period of inactivity, so the first request can take longer while the service wakes up.
 
 ## Table of Contents
 
@@ -21,7 +27,8 @@ It includes a Python cryptographic implementation, automated tests, performance 
 - [Project Structure](#project-structure)
 - [Requirements](#requirements)
 - [Installation](#installation)
-- [Running the Application](#running-the-application)
+- [Running Locally](#running-locally)
+- [Production Deployment](#production-deployment)
 - [Using the Web Interface](#using-the-web-interface)
 - [Running Tests](#running-tests)
 - [Running Benchmarks](#running-benchmarks)
@@ -44,17 +51,17 @@ It includes a Python cryptographic implementation, automated tests, performance 
 - Additional Authenticated Data (AAD) support.
 - Tampering detection through AES-GCM authentication.
 
-### Web Interface
+### Web Application
 
-- Local educational interface built with React.
+- Interactive React-based frontend.
 - FastAPI backend connected to the original Python cryptographic modules.
-- Interactive encryption and decryption demonstrations.
 - X25519 and RSA algorithm selection.
+- Interactive encryption and decryption demonstrations.
 - Base64-encoded encrypted packet handling.
 - AAD input support.
 - Tampering demonstration.
-- Performance comparison and benchmark visualizations.
-- API documentation through FastAPI.
+- Performance comparisons and benchmark visualizations.
+- FastAPI interactive API documentation.
 
 ### Testing and Benchmarking
 
@@ -62,35 +69,57 @@ It includes a Python cryptographic implementation, automated tests, performance 
 - Cryptographic correctness validation.
 - Invalid-key and tampering tests.
 - Encryption and decryption performance measurements.
-- Comparison between hybrid X25519 and RSA approaches.
+- Comparison between X25519-based and RSA-based hybrid encryption.
 - Recorded benchmark results and generated plots.
 
 ---
 
 ## Architecture
 
-The project follows a layered architecture:
+The application follows a frontend/backend architecture:
 
 ```text
-React Frontend
-      |
-      | HTTP / JSON
-      v
-FastAPI Backend
-      |
-      v
-Python Cryptographic Modules
-      |
-      +-- X25519 Key Agreement
-      |
-      +-- HKDF-SHA256
-      |
-      +-- AES-256-GCM
-      |
-      +-- RSA-3072 / RSA-OAEP
+                 User
+                  |
+                  v
+          React Frontend
+          (GitHub Pages)
+                  |
+             HTTPS / JSON
+                  |
+                  v
+           FastAPI Backend
+              (Render)
+                  |
+                  v
+       Python Cryptographic Modules
+                  |
+          +-------+-------+
+          |               |
+          v               v
+     X25519 Hybrid     RSA Hybrid
+          |               |
+          v               v
+      HKDF-SHA256      RSA-OAEP
+          |               |
+          +-------+-------+
+                  |
+                  v
+             AES-256-GCM
 ```
 
-The frontend handles user interaction and visualization. The backend exposes the cryptographic operations through an API, while the original Python modules remain responsible for the cryptographic implementation.
+The frontend handles user interaction and visualization. The FastAPI backend exposes cryptographic operations through an HTTP API. The original Python modules remain responsible for the cryptographic implementation.
+
+### Deployment Architecture
+
+| Component | Technology | Hosting |
+|---|---|---|
+| Frontend | React + Vite | GitHub Pages |
+| Backend | FastAPI + Uvicorn | Render |
+| Source code | Git | GitHub |
+| Deployment automation | GitHub Actions | GitHub |
+
+The frontend communicates with the backend through HTTPS requests. CORS is configured to allow requests from the GitHub Pages origin.
 
 ---
 
@@ -100,17 +129,16 @@ The frontend handles user interaction and visualization. The backend exposes the
 
 The X25519 implementation uses ephemeral key agreement to establish a shared secret.
 
-The shared secret is then processed through HKDF-SHA256 to derive an AES-256 key.
-
-The resulting key encrypts the message using AES-256-GCM.
+The shared secret is processed through HKDF-SHA256 to derive a 256-bit AES key. This key encrypts the message using AES-256-GCM.
 
 **Workflow:**
 
-1. Generate an ephemeral X25519 key pair.
-2. Perform X25519 key agreement.
-3. Derive an encryption key using HKDF-SHA256.
-4. Encrypt the plaintext using AES-256-GCM.
-5. Produce an encrypted packet containing the information required for decryption.
+1. Generate a recipient X25519 key pair.
+2. Generate an ephemeral X25519 key pair for encryption.
+3. Perform X25519 key agreement.
+4. Derive an encryption key using HKDF-SHA256.
+5. Encrypt the plaintext using AES-256-GCM.
+6. Produce an encrypted packet containing the ephemeral public key, salt, nonce, and ciphertext.
 
 **Cryptographic primitives:**
 
@@ -120,15 +148,13 @@ The resulting key encrypts the message using AES-256-GCM.
 | Key derivation | HKDF-SHA256 |
 | Symmetric encryption | AES-256-GCM |
 
-**Note:** X25519 is a Diffie-Hellman key agreement mechanism, not technically a Key Encapsulation Mechanism (KEM).
+**Technical note:** X25519 is a Diffie-Hellman key agreement mechanism, not technically a Key Encapsulation Mechanism (KEM). This project uses it in a KEM/DEM-inspired hybrid encryption construction.
 
 ### 2. RSA Hybrid Encryption
 
 The RSA implementation uses asymmetric cryptography to protect a randomly generated symmetric key.
 
-Instead of encrypting the entire message with RSA, the system encrypts the AES key using RSA-OAEP.
-
-The message itself is encrypted using AES-256-GCM.
+Instead of encrypting the entire message with RSA, the system encrypts the AES key using RSA-OAEP. The message itself is encrypted using AES-256-GCM.
 
 **Workflow:**
 
@@ -148,9 +174,9 @@ The message itself is encrypted using AES-256-GCM.
 
 ### 3. Comparison
 
-Both implementations demonstrate the hybrid encryption principle: asymmetric cryptography protects or establishes the symmetric key, while symmetric cryptography handles the actual message encryption.
+Both implementations demonstrate the hybrid encryption principle: asymmetric cryptography establishes or protects the symmetric key, while symmetric cryptography handles the actual message encryption.
 
-They differ in their key-establishment mechanisms and security properties.
+They differ in their key-establishment mechanisms, computational characteristics, and security properties.
 
 ---
 
@@ -159,11 +185,16 @@ They differ in their key-establishment mechanisms and security properties.
 ```text
 hybrid_crypto_kem_dem/
 │
+├── .github/
+│   └── workflows/
+│       └── deploy.yml
+│
 ├── backend/
 │   ├── __init__.py
 │   └── main.py
 │
 ├── frontend/
+│   ├── .env.production
 │   ├── index.html
 │   ├── package.json
 │   ├── package-lock.json
@@ -237,8 +268,6 @@ cd hybrid-crypto-kem-dem
 
 ### 1. Set up the Python environment
 
-Create a virtual environment:
-
 **Linux / macOS:**
 
 ```bash
@@ -253,7 +282,7 @@ py -m venv .venv
 .venv\Scripts\activate
 ```
 
-Install the project dependencies:
+Install Python dependencies:
 
 ```bash
 python -m pip install --upgrade pip
@@ -270,7 +299,7 @@ cd ..
 
 ---
 
-## Running the Application
+## Running Locally
 
 The application can be run in development mode using two terminals.
 
@@ -282,10 +311,11 @@ From the project root:
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-The FastAPI backend will be available at:
+The backend will be available at:
 
 - API: http://127.0.0.1:8000
 - Interactive API documentation: http://127.0.0.1:8000/docs
+- Health endpoint: http://127.0.0.1:8000/api/health
 
 ### Terminal 2 — Start the Frontend
 
@@ -294,7 +324,7 @@ cd frontend
 npm run dev
 ```
 
-Open the frontend:
+Open:
 
 http://127.0.0.1:5173
 
@@ -302,33 +332,58 @@ The Vite development server proxies API requests to the local FastAPI backend.
 
 ---
 
-## Running the Application in Production-Build Mode
+## Production Deployment
 
-To build the frontend:
+The project uses GitHub Pages and Render to host the frontend and backend separately.
+
+### Frontend — GitHub Pages
+
+The frontend is built using Vite and deployed automatically through GitHub Actions.
+
+The production API URL is configured in:
+
+`frontend/.env.production`
+
+```env
+VITE_API_URL=https://hybrid-crypto-kem-dem-backend.onrender.com
+```
+
+The Vite configuration uses the repository's GitHub Pages base path:
+
+```js
+base: '/hybrid-crypto-kem-dem/'
+```
+
+To build locally:
 
 ```bash
 cd frontend
-npm install
 npm run build
 ```
 
-Return to the project root:
+The generated files are placed in `frontend/dist/`.
 
-```bash
-cd ..
-```
+Pushing changes to the `main` branch triggers the GitHub Actions deployment workflow.
 
-Start the backend without development reload:
+### Backend — Render
 
-```bash
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
-```
+The FastAPI backend is hosted as a Render web service.
 
-Open:
+Deployment configuration:
 
-http://127.0.0.1:8000
+| Setting | Value |
+|---|---|
+| Root directory | Repository root |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `uvicorn backend.main:app --host 0.0.0.0 --port $PORT` |
 
-This serves the built frontend through the backend, as configured in the application.
+The backend is available at:
+
+https://hybrid-crypto-kem-dem-backend.onrender.com
+
+The backend is configured to accept frontend requests from the GitHub Pages origin through FastAPI CORS middleware.
+
+**Hosting limitation:** The free Render service can sleep after inactivity. The first request after sleeping may take longer because the service needs to wake up. Temporary cryptographic sessions are held in process memory and can be lost when the service restarts or sleeps.
 
 ---
 
@@ -346,9 +401,9 @@ The main demonstrations include:
 6. **Tampering:** Modify encrypted data and observe authentication failure.
 7. **Benchmarks:** Explore recorded performance comparisons and live session timings.
 
-The backend maintains temporary recipient sessions in memory. These sessions have a limited lifetime of 30 minutes, with a maximum of 64 sessions.
+The backend maintains temporary recipient sessions in memory. Sessions have a lifetime of 30 minutes, with a maximum of 64 active sessions.
 
-The benchmark charts use previously recorded benchmark results, while session timing measurements are generated during the live demonstration.
+Benchmark charts use previously recorded benchmark results, while session timing measurements are generated during the live demonstration.
 
 ---
 
@@ -419,7 +474,7 @@ benchmark_results/plots/
 
 ## Post-Quantum Cryptography Status
 
-<ins>Post-quantum cryptography is not implemented yet.</ins>
+**Post-quantum cryptography has not been implemented yet.**
 
 The project intends to explore a hybrid post-quantum approach combining:
 
@@ -430,9 +485,9 @@ The project intends to explore a hybrid post-quantum approach combining:
 
 The planned architecture aims to combine classical and post-quantum key establishment.
 
-However, the ML-KEM integration has not been developed or integrated into the application. The existing `pq_hybrid_stub.py` is currently only a placeholder.
+However, ML-KEM integration has not been developed or integrated into the application. The existing `pq_hybrid_stub.py` is currently only a placeholder.
 
-**Consequently, the current implementation does not provide post-quantum security or quantum resistance.** The X25519 and RSA implementations are classical cryptographic approaches.
+**Consequently, the current implementation does not provide post-quantum security or quantum resistance.** Both available approaches use classical cryptographic algorithms.
 
 ---
 
@@ -445,13 +500,14 @@ Important limitations:
 - The backend handles plaintext during encryption and decryption.
 - Private keys are maintained in server memory during temporary sessions.
 - The application does not implement user authentication or a complete authenticated messaging protocol.
-- It does not provide production-grade transport security, rate limiting, or public-key identity verification.
+- It does not provide production-grade rate limiting or public-key identity verification.
 - AES-GCM authentication protects ciphertext integrity but does not establish the sender's identity.
-- Downloaded encrypted packets are not independently portable without the corresponding recipient private key or session context.
+- The backend's in-memory sessions can be lost after a restart or sleep event.
+- Encrypted packets require the corresponding recipient private key or session context for decryption.
 - AAD must be retained separately when needed for decryption.
 - The current implementation does not include a complete replay-protection mechanism.
 
-Do not expose the development server publicly or use it to encrypt real confidential information.
+Do not use this educational application to encrypt real confidential information or treat it as a production-secure messaging system.
 
 ---
 
@@ -463,8 +519,8 @@ Do not expose the development server publicly or use it to encrypt real confiden
 - `cryptography`
 - FastAPI
 - Uvicorn
-- HKDF-SHA256
 - X25519
+- HKDF-SHA256
 - RSA-OAEP
 - AES-256-GCM
 
@@ -480,6 +536,13 @@ Do not expose the development server publicly or use it to encrypt real confiden
 - pytest
 - HTTPX
 - Matplotlib
+
+### Deployment
+
+- GitHub
+- GitHub Actions
+- GitHub Pages
+- Render
 
 ---
 
